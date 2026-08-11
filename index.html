@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Game Splash Screen</title>
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+    <style>
+
+        /* ==============================
+           RESET
+        ============================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", "Segoe UI", sans-serif;
+        }
+
+
+        /* ==============================
+           BODY
+        ============================== */
+
+        body {
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background:
+                radial-gradient(
+                    circle at 20% 20%,
+                    #6d00ff,
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 80% 80%,
+                    #00d9ff,
+                    transparent 30%
+                ),
+                #05000f;
+
+            overflow: hidden;
+
+            color: white;
+        }
+
+
+        /* ==============================
+           BACKGROUND GLOW
+        ============================== */
+
+        body::before,
+        body::after {
+            content: "";
+
+            position: fixed;
+
+            width: 280px;
+            height: 280px;
+
+            border-radius: 50%;
+
+            filter: blur(90px);
+
+            opacity: 0.45;
+
+            pointer-events: none;
+
+            animation: floatingGlow 6s ease-in-out infinite alternate;
+        }
+
+        body::before {
+            background: #b000ff;
+
+            top: -100px;
+            left: -100px;
+        }
+
+        body::after {
+            background: #00eaff;
+
+            right: -100px;
+            bottom: -100px;
+
+            animation-delay: 2s;
+        }
+
+
+        @keyframes floatingGlow {
+
+            from {
+                transform: translate(0, 0) scale(1);
+            }
+
+            to {
+                transform: translate(30px, 30px) scale(1.2);
+            }
+        }
+
+
+        /* ==============================
+           GAME MOBILE FRAME
+        ============================== */
+
+        .mobile-frame {
+
+            width: 380px;
+            max-width: 92vw;
+
+            height: 690px;
+            max-height: 92vh;
+
+            position: relative;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            flex-direction: column;
+
+            text-align: center;
+
+            border-radius: 45px;
+
+            padding: 30px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(110, 0, 255, 0.75),
+                    rgba(0, 185, 255, 0.55)
+                );
+
+            border: 1px solid rgba(255,255,255,0.2);
+
+            backdrop-filter: blur(20px);
+
+            box-shadow:
+                0 0 30px rgba(147, 51, 255, 0.5),
+                0 0 80px rgba(0, 217, 255, 0.15),
+                inset 0 1px 1px rgba(255,255,255,0.25);
+
+            overflow: hidden;
+
+            cursor: pointer;
+
+            animation: frameIn 1s ease forwards;
+
+            opacity: 0;
+            transform: scale(0.85);
+        }
+
+
+        @keyframes frameIn {
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+
+        /* ==============================
+           TOP DECORATION
+        ============================== */
+
+        .top-line {
+
+            position: absolute;
+
+            top: 25px;
+
+            width: 80px;
+            height: 4px;
+
+            border-radius: 20px;
+
+            background: rgba(255,255,255,0.7);
+
+            box-shadow:
+                0 0 15px #ffffff;
+        }
+
+
+        /* ==============================
+           GAME ICON CIRCLE
+        ============================== */
+
+        .icon-wrapper {
+
+            width: 150px;
+            height: 150px;
+
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            border-radius: 50%;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #9c27ff,
+                    #00d9ff
+                );
+
+            border: 2px solid rgba(255,255,255,0.5);
+
+            box-shadow:
+                0 0 20px rgba(181, 76, 255, 0.8),
+                0 0 50px rgba(0, 217, 255, 0.4);
+
+            animation:
+                iconPop 1.2s ease forwards,
+                iconFloat 3s ease-in-out 1.5s infinite;
+        }
+
+
+        @keyframes iconPop {
+
+            from {
+                opacity: 0;
+                transform: scale(0.3) rotate(-20deg);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+
+
+        @keyframes iconFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+
+        /* ==============================
+           GAME CONTROLLER ICON
+        ============================== */
+
+        .brand-icon {
+
+            font-size: 85px;
+
+            color: white;
+
+            filter:
+                drop-shadow(0 0 10px #ffffff)
+                drop-shadow(0 0 25px #00eaff);
+
+            animation: controllerGlow 2s ease-in-out infinite alternate;
+        }
+
+
+        @keyframes controllerGlow {
+
+            from {
+                filter:
+                    drop-shadow(0 0 5px #ffffff)
+                    drop-shadow(0 0 10px #00eaff);
+            }
+
+            to {
+                filter:
+                    drop-shadow(0 0 15px #ffffff)
+                    drop-shadow(0 0 35px #00eaff);
+            }
+        }
+
+
+        /* ==============================
+           GAME TITLE
+        ============================== */
+
+        h1 {
+
+            margin-top: 28px;
+
+            font-size: 48px;
+
+            font-weight: 800;
+
+            letter-spacing: 2px;
+
+            color: white;
+
+            text-shadow:
+                0 0 10px rgba(255,255,255,0.7),
+                0 0 25px rgba(0,220,255,0.7);
+
+            animation: titleIn 1s ease 0.4s forwards;
+
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+
+        @keyframes titleIn {
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        /* ==============================
+           SUBTITLE
+        ============================== */
+
+        h4 {
+
+            margin-top: 10px;
+
+            font-size: 14px;
+
+            font-weight: 400;
+
+            letter-spacing: 1px;
+
+            color: rgba(255,255,255,0.85);
+
+            animation: subtitleIn 1s ease 0.7s forwards;
+
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+
+        @keyframes subtitleIn {
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        /* ==============================
+           START BUTTON
+        ============================== */
+
+        .start-button {
+
+            margin-top: 35px;
+
+            padding: 14px 35px;
+
+            border: none;
+
+            border-radius: 30px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ff2bd6,
+                    #6c4cff
+                );
+
+            color: white;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            letter-spacing: 1px;
+
+            box-shadow:
+                0 8px 25px rgba(255,43,214,0.35);
+
+            cursor: pointer;
+
+            transition: 0.3s ease;
+
+            animation: buttonIn 1s ease 1s forwards;
+
+            opacity: 0;
+        }
+
+
+        @keyframes buttonIn {
+
+            to {
+                opacity: 1;
+            }
+        }
+
+
+        .start-button:hover {
+
+            transform: translateY(-4px) scale(1.03);
+
+            box-shadow:
+                0 12px 35px rgba(255,43,214,0.55);
+        }
+
+
+        .start-button:active {
+
+            transform: scale(0.96);
+        }
+
+
+        /* ==============================
+           SMALL DECORATIVE DOTS
+        ============================== */
+
+        .dot {
+
+            position: absolute;
+
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: white;
+
+            box-shadow:
+                0 0 10px #ffffff,
+                0 0 20px #00eaff;
+
+            animation: dotFloat 4s ease-in-out infinite;
+        }
+
+
+        .dot1 {
+            top: 18%;
+            left: 12%;
+        }
+
+        .dot2 {
+            top: 30%;
+            right: 12%;
+            animation-delay: 1s;
+        }
+
+        .dot3 {
+            bottom: 25%;
+            left: 15%;
+            animation-delay: 2s;
+        }
+
+        .dot4 {
+            bottom: 15%;
+            right: 18%;
+            animation-delay: 1.5s;
+        }
+
+
+        @keyframes dotFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: translateY(-20px);
+                opacity: 1;
+            }
+        }
+
+
+        /* ==============================
+           MOBILE RESPONSIVE
+        ============================== */
+
+        @media (max-width: 480px) {
+
+            .mobile-frame {
+
+                width: 92vw;
+
+                height: 85vh;
+
+                border-radius: 35px;
+
+            }
+
+            .icon-wrapper {
+
+                width: 125px;
+                height: 125px;
+            }
+
+            .brand-icon {
+
+                font-size: 70px;
+            }
+
+            h1 {
+
+                font-size: 40px;
+            }
+
+            h4 {
+
+                font-size: 13px;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <div class="mobile-frame" onclick="goNext()">
+
+        <!-- Top decorative line -->
+        <div class="top-line"></div>
+
+
+        <!-- Floating dots -->
+        <span class="dot dot1"></span>
+        <span class="dot dot2"></span>
+        <span class="dot dot3"></span>
+        <span class="dot dot4"></span>
+
+
+        <!-- GAME ICON -->
+        <div class="icon-wrapper">
+
+            <i class="fa-solid fa-gamepad brand-icon"></i>
+
+        </div>
+
+
+        <!-- GAME NAME -->
+        <h1>Homey</h1>
+
+
+        <!-- DESCRIPTION -->
+        <h4>
+            Play • Explore • Enjoy
+        </h4>
+
+
+        <!-- START BUTTON -->
+        <button class="start-button" onclick="event.stopPropagation(); goNext();">
+
+            <i class="fa-solid fa-play"></i>
+
+            &nbsp; START GAME
+
+        </button>
+
+    </div>
+
+
+    <script>
+
+        function goNext() {
+
+            window.location.href = "index1.html";
+
+        }
+
+
+        /* Auto move to next page */
+
+        setTimeout(() => {
+
+            window.location.href = "index1.html";
+
+        }, 4000);
+
+    </script>
+
+</body>
+
+</html>
+

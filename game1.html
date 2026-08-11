@@ -1,0 +1,889 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  <title>Restaurant Promo Challenge</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      font-family: 'Impact', 'Arial Black', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Main Responsive Game Wrapper */
+    #game-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 900px;
+      max-height: 562.5px; /* 16:10 aspect ratio lock */
+      background: #facc15;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+      border: 4px solid #111;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Aspect ratio fallback for standard aspect screens */
+    @media (min-width: 900px) and (min-height: 562.5px) {
+      #game-container {
+        border-radius: 12px;
+        height: calc(900px * 10 / 16);
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: #facc15;
+      object-fit: contain;
+    }
+
+    /* Responsive HUD */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: clamp(6px, 2vw, 12px) clamp(10px, 3vw, 18px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(17, 17, 17, 0.25);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-item {
+      font-size: clamp(12px, 3vw, 18px);
+      letter-spacing: 1px;
+      color: #111;
+      text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.7);
+      font-weight: bold;
+    }
+
+    .hud-item .label {
+      color: #991b1b;
+      margin-right: 4px;
+    }
+
+    .hud-controls {
+      pointer-events: auto;
+    }
+
+    .hud-controls button {
+      background: #b91c1c;
+      border: 2px solid #111;
+      color: #fff;
+      width: clamp(32px, 8vw, 40px);
+      height: clamp(32px, 8vw, 40px);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: clamp(14px, 3.5vw, 18px);
+      box-shadow: 0 3px 0 #7f1d1d;
+    }
+
+    /* Mobile Responsive Touch Controls Overlay */
+    #touch-controls {
+      position: absolute;
+      bottom: clamp(8px, 2vh, 16px);
+      left: 0;
+      width: 100%;
+      padding: 0 clamp(10px, 3vw, 20px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    #touch-controls.hidden { display: none !important; }
+
+    .dpad, .actions {
+      pointer-events: auto;
+      display: flex;
+      gap: clamp(8px, 2vw, 14px);
+    }
+
+    .touch-btn {
+      width: clamp(48px, 13vw, 64px);
+      height: clamp(48px, 13vw, 64px);
+      border-radius: 12px;
+      background: rgba(17, 17, 17, 0.88);
+      border: 3px solid #b91c1c;
+      color: #facc15;
+      font-size: clamp(20px, 5vw, 28px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 0 #000;
+      touch-action: none;
+    }
+
+    .touch-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #000;
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    /* Full-Screen Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: #facc15;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      padding: clamp(10px, 3vw, 20px);
+      text-align: center;
+      overflow-y: auto;
+    }
+
+    .overlay.hidden { display: none !important; }
+
+    .menu-top-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .menu-bottom-banner {
+      width: 100%;
+      padding: clamp(10px, 2.5vw, 16px);
+      background: #b91c1c;
+      border-top: 4px solid #111;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 8px;
+    }
+
+    .game-title {
+      font-size: clamp(22px, 6vw, 44px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #facc15;
+      text-transform: uppercase;
+      text-shadow: 2px 2px 0 #111, -1px -1px 0 #111;
+      line-height: 1.1;
+    }
+
+    .offer-badge {
+      background: #111;
+      color: #facc15;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: clamp(11px, 2.8vw, 15px);
+      font-family: system-ui, sans-serif;
+      font-weight: 800;
+      margin-top: 6px;
+      border: 2px solid #b91c1c;
+    }
+
+    .btn {
+      padding: clamp(8px, 2vw, 12px) clamp(18px, 4vw, 28px);
+      border-radius: 8px;
+      border: 3px solid #111;
+      font-family: 'Impact', sans-serif;
+      font-size: clamp(14px, 3.8vw, 20px);
+      letter-spacing: 1px;
+      cursor: pointer;
+      text-transform: uppercase;
+      margin-top: 8px;
+      transition: transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn.primary {
+      background: #facc15;
+      color: #111;
+      box-shadow: 0 4px 0 #111;
+    }
+
+    .btn.secondary {
+      background: #111;
+      color: #fff;
+      box-shadow: 0 4px 0 #000;
+    }
+
+    /* Responsive Cards */
+    .voucher-card {
+      background: #111;
+      color: #fff;
+      padding: clamp(12px, 3vw, 18px);
+      border-radius: 12px;
+      border: 3px dashed #facc15;
+      text-align: center;
+      margin: 8px 0;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .voucher-code {
+      font-size: clamp(20px, 5vw, 30px);
+      color: #facc15;
+      letter-spacing: 3px;
+      margin: 6px 0;
+      background: #222;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid #444;
+    }
+
+    /* Small Screen Landscape Adjustments */
+    @media (max-height: 420px) {
+      .menu-top-section { display: none; }
+      .game-title { font-size: 20px; }
+      .btn { padding: 6px 16px; font-size: 14px; }
+      .touch-btn { width: 40px; height: 40px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <!-- HUD Header -->
+    <div id="hud" class="hidden">
+      <div class="hud-item"><span class="label">STAGE</span> <span id="hud-level">1</span>/3</div>
+      <div class="hud-item"><span class="label">DEATHS</span> <span id="hud-deaths">0</span>/5</div>
+      <div class="hud-controls">
+        <button id="btn-restart" title="Restart (R)">🔄</button>
+      </div>
+    </div>
+
+    <!-- Main Canvas -->
+    <canvas id="gameCanvas" width="900" height="550"></canvas>
+
+    <!-- On-Screen Touch Controls -->
+    <div id="touch-controls">
+      <div class="dpad">
+        <button id="btn-left" class="touch-btn">◀️</button>
+        <button id="btn-right" class="touch-btn">▶️</button>
+      </div>
+      <div class="actions">
+        <button id="btn-jump" class="touch-btn">▲</button>
+      </div>
+    </div>
+
+    <!-- UI Overlays -->
+    <div id="overlay" class="overlay">
+      <!-- Main Menu -->
+      <div id="menu-screen" style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="menu-top-section">
+          <h2 style="color:#111; font-size:clamp(18px, 4vw, 28px);">🍔 RESTAURANT CHALLENGE 🍕</h2>
+          <p style="color:#111; font-family:system-ui, sans-serif; font-weight:700; margin-top:6px; font-size:clamp(11px, 2.5vw, 14px); max-width:85%;">
+            Clear 3 Stages to win 50% OFF your total meal bill!<br>
+            <span style="color:#b91c1c; font-weight:bold;">⚠️ MAXIMUM 5 DEATHS ALLOWED (LOCKS PERMANENTLY ON EXPIRY)</span>
+          </p>
+          <div class="offer-badge" id="claims-counter">OFFERS REMAINING: 10 / 10</div>
+        </div>
+        <div class="menu-bottom-banner">
+          <h1 class="game-title">WIN A FREE 50% OFFER</h1>
+          <button id="btn-start" class="btn primary">START GAME</button>
+          <button id="btn-reset-claims" style="margin-top:6px; background:none; border:none; color:#111; text-decoration:underline; font-size:10px; cursor:pointer;">[Admin] Reset Lockout & Vouchers</button>
+        </div>
+      </div>
+
+      <!-- Game Over Screen (5 Deaths Lockout) -->
+      <div id="game-over-screen" style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;" class="hidden">
+        <h1 class="game-title" style="color:#b91c1c; text-shadow:none;">GAME OVER</h1>
+        <div class="voucher-card" style="border-color:#ef4444;">
+          <p style="font-family:system-ui; font-size:clamp(14px,3.5vw,18px); font-weight:bold; color:#ef4444;">5 DEATHS REACHED - GAME EXPIRED!</p>
+          <p style="font-family:system-ui; font-size:clamp(11px,2.8vw,13px); margin-top:8px; color:#ccc;">
+            You used all 5 attempts. Replaying is disabled for this session.
+          </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+          <button id="btn-home" class="btn primary">GO TO HOME</button>
+          <button id="btn-exit" class="btn secondary">EXIT / LEAVE</button>
+        </div>
+      </div>
+
+      <!-- Exit Screen -->
+      <div id="exit-screen" style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;" class="hidden">
+        <h1 class="game-title" style="color:#111; text-shadow:none;">THANK YOU FOR PLAYING!</h1>
+        <p style="font-family:system-ui; color:#111; font-weight:bold; margin:15px 0; font-size:clamp(12px,3vw,16px);">Enjoy your dining experience at our restaurant!</p>
+        <button id="btn-exit-home" class="btn primary">BACK TO HOME</button>
+      </div>
+
+      <!-- Victory Screen -->
+      <div id="victory-screen" style="width:100%; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center;" class="hidden">
+        <h1 id="victory-title" class="game-title" style="color:#111; text-shadow:none;">CONGRATULATIONS!</h1>
+        
+        <div id="offer-claim-box" class="voucher-card">
+          <p style="font-family:system-ui; font-size:11px; color:#aaa;">SHOW THIS COUPON TO YOUR SERVER</p>
+          <div class="voucher-code" id="voucher-code-display">TASTE50OFF</div>
+          <p style="font-family:system-ui; font-size:clamp(12px,3vw,15px); font-weight:bold; color:#facc15;">
+            🎉 You unlocked 50% OFF your total bill!
+          </p>
+          <button id="btn-claim" class="btn primary" style="width:100%; margin-top:10px;">CLAIM REWARD NOW</button>
+        </div>
+
+        <div id="offer-out-box" class="voucher-card hidden" style="border-color:#ef4444;">
+          <p style="font-family:system-ui; font-size:16px; font-weight:bold; color:#ef4444;">ALL OFFERS CLAIMED!</p>
+          <p style="font-family:system-ui; font-size:12px; margin-top:6px; color:#ccc;">
+            You beat Stage 3, but all 10 promotional vouchers have already been claimed.
+          </p>
+        </div>
+
+        <button id="btn-play-again" class="btn secondary">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* High-Fidelity High-Pitch Audio Engine */
+    const AudioFX = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      jump() {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(350, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1200, this.ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.14);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.14);
+      },
+      death() {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, this.ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.3);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.3);
+      },
+      gameOver() {
+        if (!this.ctx) return;
+        const o1 = this.ctx.createOscillator(), o2 = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o1.type = 'sawtooth'; o2.type = 'square';
+        o1.frequency.setValueAtTime(900, this.ctx.currentTime);
+        o1.frequency.exponentialRampToValueAtTime(150, this.ctx.currentTime + 0.6);
+        o2.frequency.setValueAtTime(450, this.ctx.currentTime);
+        o2.frequency.exponentialRampToValueAtTime(75, this.ctx.currentTime + 0.6);
+        g.gain.setValueAtTime(0.3, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.6);
+        o1.connect(g); o2.connect(g); g.connect(this.ctx.destination);
+        o1.start(); o2.start(); o1.stop(this.ctx.currentTime + 0.6); o2.stop(this.ctx.currentTime + 0.6);
+      },
+      collect() {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(987.77, this.ctx.currentTime);
+        osc.frequency.setValueAtTime(1318.51, this.ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.2);
+      },
+      win() {
+        if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+          const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.value = f;
+          const t = this.ctx.currentTime + i * 0.08;
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.25);
+        });
+      },
+      click() {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(800, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.04);
+      }
+    };
+
+    const CanvasWidth = 900, CanvasHeight = 550;
+    const MAX_OFFERS = 10;
+    const MAX_DEATHS = 5;
+    const keys = { left: false, right: false, jump: false };
+
+    const unlockAudio = () => AudioFX.init();
+
+    // Keyboard Bindings
+    window.addEventListener('keydown', (e) => {
+      unlockAudio();
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') keys.jump = true;
+      if (e.key === 'r' || e.key === 'R') Game.restartLevel();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') keys.jump = false;
+    });
+
+    // Touch Controls Setup
+    function setupTouchControls() {
+      const bindBtn = (id, key) => {
+        const btn = document.getElementById(id);
+        const handleStart = (e) => { unlockAudio(); e.preventDefault(); keys[key] = true; };
+        const handleEnd = (e) => { e.preventDefault(); keys[key] = false; };
+        btn.addEventListener('touchstart', handleStart, { passive: false });
+        btn.addEventListener('touchend', handleEnd, { passive: false });
+        btn.addEventListener('mousedown', handleStart);
+        btn.addEventListener('mouseup', handleEnd);
+      };
+      bindBtn('btn-left', 'left');
+      bindBtn('btn-right', 'right');
+      bindBtn('btn-jump', 'jump');
+    }
+
+    /* Player Physics Class */
+    class Player {
+      constructor(x, y) { this.spawnX = x; this.spawnY = y; this.reset(); }
+      reset() {
+        this.x = this.spawnX; this.y = this.spawnY;
+        this.width = 24; this.height = 24;
+        this.vx = 0; this.vy = 0;
+        this.speed = 4.8; this.jumpForce = -10.8; this.gravity = 0.55;
+        this.grounded = false; this.coyoteTime = 0; this.isDead = false;
+        this.controlsReversed = false;
+      }
+      update(platforms) {
+        if (this.isDead) return;
+
+        let moveLeft = this.controlsReversed ? keys.right : keys.left;
+        let moveRight = this.controlsReversed ? keys.left : keys.right;
+
+        if (moveLeft) this.vx = -this.speed;
+        else if (moveRight) this.vx = this.speed;
+        else this.vx *= 0.7;
+
+        this.vy += this.gravity;
+        if (this.grounded) this.coyoteTime = 6; else this.coyoteTime--;
+
+        if (keys.jump && this.coyoteTime > 0) {
+          AudioFX.jump();
+          this.vy = this.jumpForce;
+          this.grounded = false;
+          this.coyoteTime = 0;
+        }
+
+        // Horizontal Movement & Collisions
+        this.x += this.vx;
+        platforms.forEach(p => {
+          if (p.visible && this.collidesWith(p)) {
+            if (this.vx > 0) this.x = p.x - this.width;
+            else if (this.vx < 0) this.x = p.x + p.width;
+            this.vx = 0;
+          }
+        });
+
+        // Vertical Movement & Collisions
+        this.y += this.vy;
+        this.grounded = false;
+        platforms.forEach(p => {
+          if (p.visible && this.collidesWith(p)) {
+            if (this.vy > 0) {
+              this.y = p.y - this.height;
+              this.vy = 0;
+              this.grounded = true;
+            } else if (this.vy < 0) {
+              this.y = p.y + p.height;
+              this.vy = 0;
+            }
+          }
+        });
+
+        if (this.y > CanvasHeight + 50) Game.triggerDeath();
+      }
+      collidesWith(rect) {
+        return (this.x < rect.x + rect.width && this.x + this.width > rect.x &&
+                this.y < rect.y + rect.height && this.y + this.height > rect.y);
+      }
+      draw(ctx) {
+        if (this.isDead) return;
+        ctx.fillStyle = '#111';
+        ctx.fillRect(this.x, this.y, this.width, this.height);
+        
+        ctx.fillStyle = '#facc15';
+        const dir = (this.controlsReversed ? -this.vx : this.vx) >= 0 ? 1 : -1;
+        ctx.fillRect(this.x + (dir === 1 ? 14 : 4), this.y + 5, 4, 6);
+      }
+    }
+
+    /* Level Configurations */
+    const LevelData = [
+      {
+        stage: 1,
+        title: "Stage 1: Easy Warm-Up",
+        spawn: { x: 50, y: 380 },
+        door: { x: 810, y: 390, width: 32, height: 50 },
+        platforms: [
+          { x: 0, y: 440, width: 380, height: 110, visible: true },
+          { x: 480, y: 440, width: 420, height: 110, visible: true }
+        ],
+        foodItems: [
+          { x: 200, y: 390, width: 24, height: 24, collected: false, icon: "🍔" },
+          { x: 425, y: 330, width: 24, height: 24, collected: false, icon: "🍕" },
+          { x: 650, y: 390, width: 24, height: 24, collected: false, icon: "🍟" }
+        ],
+        spikes: [],
+        guideText: "PRESS / TAP '▲ JUMP' TO CLEAR THE GAP!",
+        updateTrolls: function(p, lvl) {}
+      },
+      {
+        stage: 2,
+        title: "Stage 2: Staircase Steps",
+        spawn: { x: 50, y: 380 },
+        door: { x: 810, y: 220, width: 32, height: 50 },
+        platforms: [
+          { x: 0, y: 440, width: 220, height: 110, visible: true },
+          { x: 250, y: 380, width: 150, height: 20, visible: true },
+          { x: 430, y: 320, width: 150, height: 20, visible: true },
+          { x: 610, y: 270, width: 290, height: 280, visible: true }
+        ],
+        foodItems: [],
+        spikes: [
+          { x: 220, y: 530, width: 390, height: 20 }
+        ],
+        guideText: "WALK & JUMP STEP-BY-STEP!",
+        updateTrolls: function(p, lvl) {}
+      },
+      {
+        stage: 3,
+        title: "Stage 3: Gamer Mode",
+        spawn: { x: 40, y: 400 },
+        door: { x: 820, y: 150, width: 32, height: 50 },
+        platforms: [
+          { x: 0, y: 450, width: 150, height: 100, visible: true },
+          { x: 200, y: 420, width: 80, height: 20, visible: true, sinking: false },
+          { x: 340, y: 350, width: 70, height: 20, visible: true },
+          { x: 470, y: 280, width: 70, height: 20, visible: true },
+          { x: 620, y: 200, width: 280, height: 350, visible: true }
+        ],
+        foodItems: [],
+        spikes: [
+          { x: 150, y: 530, width: 470, height: 20 },
+          { x: 620, y: 170, width: 40, height: 30, falling: false }
+        ],
+        guideText: "⚠️ EXTREME HAZARDS AHEAD!",
+        updateTrolls: function(p, lvl) {
+          if (p.x > 200 && p.x < 280 && !lvl.platforms[1].sinking) {
+            lvl.platforms[1].sinking = true;
+          }
+          if (lvl.platforms[1].sinking && lvl.platforms[1].y < 550) {
+            lvl.platforms[1].y += 5;
+          }
+          if (p.x > 350 && !p.controlsReversed) {
+            p.controlsReversed = true;
+          }
+          if (p.x > 700 && !lvl.spikes[1].falling) {
+            lvl.spikes[1].falling = true;
+          }
+          if (lvl.spikes[1].falling && lvl.spikes[1].y < 350) {
+            lvl.spikes[1].y += 10;
+          }
+        }
+      }
+    ];
+
+    /* Main Game Engine Loop */
+    const Game = {
+      canvas: null, ctx: null, state: 'MENU',
+      currentLevelIdx: 0, deaths: 0,
+      player: null, currentLevelData: null,
+
+      init() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        setupTouchControls();
+        this.bindEvents();
+        this.updateClaimsUI();
+        this.checkLockout();
+        requestAnimationFrame(() => this.loop());
+      },
+      bindEvents() {
+        document.getElementById('btn-start').onclick = () => { AudioFX.click(); this.startGame(); };
+        document.getElementById('btn-restart').onclick = () => { AudioFX.click(); this.restartLevel(); };
+        document.getElementById('btn-play-again').onclick = () => { AudioFX.click(); this.showMenu(); };
+        document.getElementById('btn-home').onclick = () => { AudioFX.click(); this.showMenu(); };
+        document.getElementById('btn-exit').onclick = () => { AudioFX.click(); this.showExitScreen(); };
+        document.getElementById('btn-exit-home').onclick = () => { AudioFX.click(); this.showMenu(); };
+        document.getElementById('btn-claim').onclick = () => this.claimOffer();
+        document.getElementById('btn-reset-claims').onclick = () => this.resetClaimsAndLockout();
+      },
+      isLockedOut() {
+        return sessionStorage.getItem('promo_game_expired') === 'true';
+      },
+      setLockout() {
+        sessionStorage.setItem('promo_game_expired', 'true');
+      },
+      checkLockout() {
+        const startBtn = document.getElementById('btn-start');
+        if (this.isLockedOut()) {
+          startBtn.disabled = true;
+          startBtn.textContent = "ATTEMPTS EXHAUSTED";
+        } else {
+          startBtn.disabled = false;
+          startBtn.textContent = "START GAME";
+        }
+      },
+      getClaimsCount() {
+        return parseInt(localStorage.getItem('promo_claimed_offers') || '0');
+      },
+      updateClaimsUI() {
+        const count = this.getClaimsCount();
+        const remaining = Math.max(0, MAX_OFFERS - count);
+        document.getElementById('claims-counter').textContent = `OFFERS REMAINING: ${remaining} / ${MAX_OFFERS}`;
+      },
+      claimOffer() {
+        let count = this.getClaimsCount();
+        if (count < MAX_OFFERS) {
+          localStorage.setItem('promo_claimed_offers', (count + 1).toString());
+          alert('🎉 Voucher Claimed successfully! Show code TASTE50OFF to your waiter.');
+          this.updateClaimsUI();
+          document.getElementById('btn-claim').disabled = true;
+          document.getElementById('btn-claim').textContent = "COUPON CLAIMED ✔️";
+        }
+      },
+      resetClaimsAndLockout() {
+        if (confirm("Reset attempts lockout and reset promo claims back to 10?")) {
+          localStorage.setItem('promo_claimed_offers', '0');
+          sessionStorage.removeItem('promo_game_expired');
+          this.updateClaimsUI();
+          this.checkLockout();
+          alert("Reset successful! You can start a new session now.");
+        }
+      },
+      startGame() {
+        if (this.isLockedOut()) {
+          alert("You have exceeded 5 deaths and cannot play again in this session!");
+          return;
+        }
+        this.currentLevelIdx = 0; this.deaths = 0; this.state = 'PLAYING';
+        document.getElementById('overlay').classList.add('hidden');
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('victory-screen').classList.add('hidden');
+        document.getElementById('game-over-screen').classList.add('hidden');
+        document.getElementById('exit-screen').classList.add('hidden');
+        document.getElementById('hud').classList.remove('hidden');
+        this.loadLevel(this.currentLevelIdx);
+      },
+      loadLevel(idx) {
+        this.currentLevelData = JSON.parse(JSON.stringify(LevelData[idx]));
+        this.currentLevelData.updateTrolls = LevelData[idx].updateTrolls;
+        const data = this.currentLevelData;
+        this.player = new Player(data.spawn.x, data.spawn.y);
+        document.getElementById('hud-level').textContent = idx + 1;
+        document.getElementById('hud-deaths').textContent = `${this.deaths}`;
+      },
+      restartLevel() { 
+        if (this.state === 'PLAYING' && !this.isLockedOut()) {
+          this.loadLevel(this.currentLevelIdx); 
+        }
+      },
+      triggerDeath() {
+        if (this.player.isDead) return;
+        this.player.isDead = true;
+        this.deaths++;
+        document.getElementById('hud-deaths').textContent = `${this.deaths}`;
+
+        if (this.deaths >= MAX_DEATHS) {
+          this.setLockout();
+          AudioFX.gameOver();
+          setTimeout(() => this.showGameOver(), 500);
+        } else {
+          AudioFX.death();
+          setTimeout(() => this.loadLevel(this.currentLevelIdx), 400);
+        }
+      },
+      showGameOver() {
+        this.state = 'GAME_OVER';
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('overlay').classList.remove('hidden');
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('victory-screen').classList.add('hidden');
+        document.getElementById('exit-screen').classList.add('hidden');
+        document.getElementById('game-over-screen').classList.remove('hidden');
+        this.checkLockout();
+      },
+      showExitScreen() {
+        this.state = 'EXIT';
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('overlay').classList.remove('hidden');
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('victory-screen').classList.add('hidden');
+        document.getElementById('game-over-screen').classList.add('hidden');
+        document.getElementById('exit-screen').classList.remove('hidden');
+      },
+      checkWin() {
+        const door = this.currentLevelData.door;
+        if (this.player.collidesWith(door)) {
+          AudioFX.win();
+          if (this.currentLevelIdx + 1 < LevelData.length) {
+            this.currentLevelIdx++;
+            this.loadLevel(this.currentLevelIdx);
+          } else {
+            this.completeGame();
+          }
+        }
+      },
+      completeGame() {
+        this.state = 'VICTORY';
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('overlay').classList.remove('hidden');
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('game-over-screen').classList.add('hidden');
+        document.getElementById('exit-screen').classList.add('hidden');
+        document.getElementById('victory-screen').classList.remove('hidden');
+
+        const claimed = this.getClaimsCount();
+        if (claimed < MAX_OFFERS) {
+          document.getElementById('victory-title').textContent = "OFFER UNLOCKED!";
+          document.getElementById('offer-claim-box').classList.remove('hidden');
+          document.getElementById('offer-out-box').classList.add('hidden');
+          document.getElementById('btn-claim').disabled = false;
+          document.getElementById('btn-claim').textContent = "CLAIM REWARD NOW";
+        } else {
+          document.getElementById('victory-title').textContent = "YOU BEAT GAMER MODE!";
+          document.getElementById('offer-claim-box').classList.add('hidden');
+          document.getElementById('offer-out-box').classList.remove('hidden');
+        }
+      },
+      showMenu() {
+        this.state = 'MENU';
+        this.updateClaimsUI();
+        this.checkLockout();
+        document.getElementById('hud').classList.add('hidden');
+        document.getElementById('overlay').classList.remove('hidden');
+        document.getElementById('menu-screen').classList.remove('hidden');
+        document.getElementById('victory-screen').classList.add('hidden');
+        document.getElementById('game-over-screen').classList.add('hidden');
+        document.getElementById('exit-screen').classList.add('hidden');
+      },
+      update() {
+        if (this.state !== 'PLAYING') return;
+        const data = this.currentLevelData;
+        this.player.update(data.platforms);
+        if (data.updateTrolls) data.updateTrolls(this.player, data);
+
+        if (data.foodItems) {
+          data.foodItems.forEach(f => {
+            if (!f.collected && this.player.collidesWith(f)) {
+              f.collected = true;
+              AudioFX.collect();
+            }
+          });
+        }
+
+        data.spikes.forEach(s => {
+          if (this.player.collidesWith(s)) this.triggerDeath();
+        });
+
+        this.checkWin();
+      },
+      draw() {
+        this.ctx.fillStyle = '#facc15';
+        this.ctx.fillRect(0, 0, CanvasWidth, CanvasHeight);
+
+        if (this.state === 'PLAYING') {
+          const data = this.currentLevelData;
+
+          this.ctx.fillStyle = 'rgba(17,17,17,0.1)';
+          this.ctx.fillRect(0, 0, CanvasWidth, 40);
+          this.ctx.fillStyle = '#111';
+          this.ctx.font = '20px Impact';
+          this.ctx.textAlign = 'center';
+          this.ctx.fillText(data.guideText || data.title, CanvasWidth / 2, 28);
+
+          this.ctx.fillStyle = '#b91c1c';
+          this.ctx.strokeStyle = '#111';
+          this.ctx.lineWidth = 3;
+          data.platforms.forEach(p => {
+            if (p.visible) {
+              this.ctx.fillRect(p.x, p.y, p.width, p.height);
+              this.ctx.strokeRect(p.x, p.y, p.width, p.height);
+            }
+          });
+
+          if (data.foodItems) {
+            data.foodItems.forEach(f => {
+              if (!f.collected) {
+                this.ctx.font = '22px Arial';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText(f.icon, f.x + 12, f.y + 20);
+              }
+            });
+          }
+
+          const door = data.door;
+          this.ctx.fillStyle = '#111';
+          this.ctx.fillRect(door.x, door.y, door.width, door.height);
+          this.ctx.fillStyle = '#facc15';
+          this.ctx.fillRect(door.x + 4, door.y + 4, door.width - 8, door.height - 8);
+
+          this.ctx.fillStyle = '#b91c1c';
+          data.spikes.forEach(s => {
+            const count = Math.floor(s.width / 12);
+            for (let i = 0; i < count; i++) {
+              this.ctx.beginPath();
+              this.ctx.moveTo(s.x + i * 12, s.y + s.height);
+              this.ctx.lineTo(s.x + (i + 0.5) * 12, s.y);
+              this.ctx.lineTo(s.x + (i + 1) * 12, s.y + s.height);
+              this.ctx.fill();
+            }
+          });
+
+          this.player.draw(this.ctx);
+        }
+      },
+      loop() {
+        this.update();
+        this.draw();
+        requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    window.onload = () => Game.init();
+  </script>
+</body>
+</html>

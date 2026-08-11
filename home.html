@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gamerz Hub | Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-primary: #0a0f1d;
+      --bg-secondary: #131b2f;
+      --accent-1: #00f0ff;
+      --accent-2: #7000ff;
+      --text-light: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --card-radius: 20px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Outfit', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-primary);
+      background-image: 
+        radial-gradient(circle at 15% 50%, rgba(112, 0, 255, 0.15), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.15), transparent 25%);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+    }
+
+    /* ====== HEADER ====== */
+    .header {
+      width: 100%;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 15, 29, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--glass-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .company-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.1);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+
+    .company-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--accent-1), #b95eff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
+
+    /* ====== MENU & SIDEBAR ====== */
+    .menu-icon {
+      font-size: 1.5rem;
+      color: var(--text-light);
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+    }
+
+    .menu-icon:hover {
+      background: rgba(255,255,255,0.1);
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(112, 0, 255, 0.4);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 300px;
+      height: 100vh;
+      background: rgba(19, 27, 47, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-left: 1px solid var(--glass-border);
+      box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+      transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 10000;
+      padding: 30px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar.open {
+      right: 0;
+    }
+
+    .close-btn {
+      align-self: flex-end;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      color: var(--text-light);
+      transition: all 0.2s ease;
+    }
+    
+    .close-btn:hover {
+      background: rgba(255, 50, 50, 0.2);
+      color: #ff4444;
+      transform: rotate(90deg);
+    }
+
+    .user-profile {
+      text-align: center;
+      margin-top: 20px;
+      margin-bottom: 40px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .user-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid transparent;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2)) border-box;
+      -webkit-mask:
+        linear-gradient(#fff 0 0) padding-box, 
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      padding: 3px;
+      margin-bottom: 15px;
+      box-shadow: 0 10px 25px rgba(112, 0, 255, 0.3);
+    }
+
+    .user-name {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .menu-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .menu-links li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.05rem;
+      transition: all 0.3s ease;
+    }
+
+    .menu-links li a i {
+      font-size: 1.2rem;
+      color: var(--accent-1);
+      transition: color 0.3s ease;
+    }
+
+    .menu-links li a:hover {
+      background: linear-gradient(90deg, rgba(112, 0, 255, 0.2), rgba(0, 240, 255, 0.1));
+      border-color: rgba(0, 240, 255, 0.3);
+      transform: translateX(5px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .menu-links li a:hover i {
+      color: #fff;
+    }
+    
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .overlay.open {
+      display: block;
+      opacity: 1;
+    }
+
+    /* ====== MAIN CONTENT AREA ====== */
+    .content-wrapper {
+      width: 100%;
+      max-width: 500px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+
+    /* ====== SEARCH BOX ====== */
+    .search-container {
+      width: 100%;
+      position: relative;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 16px 20px 16px 50px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      outline: none;
+      font-size: 1rem;
+      background: var(--glass-bg);
+      color: var(--text-light);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .search-container i {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      transition: color 0.3s ease;
+    }
+
+    .search-box:focus {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(0, 240, 255, 0.4);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
+    }
+
+    .search-box:focus + i, .search-box:focus ~ i {
+      color: var(--accent-1);
+    }
+
+    .search-box::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* ====== SECTION TITLES ====== */
+    .section-title {
+      width: 100%;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-bottom: -15px;
+      padding-left: 5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title i {
+      color: var(--accent-2);
+    }
+
+    /* ====== GAMES GRID ====== */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      width: 100%;
+    }
+
+    .game-card {
+      aspect-ratio: 1;
+      border-radius: var(--card-radius);
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 50%, transparent 100%);
+      opacity: 0.8;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+    }
+
+    .game-card-content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 16px;
+      z-index: 2;
+      transform: translateY(10px);
+      transition: transform 0.3s ease;
+    }
+
+    .game-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .game-tag {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      display: inline-block;
+    }
+
+    .game-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 240, 255, 0.2);
+      border-color: rgba(0, 240, 255, 0.4);
+    }
+
+    .game-card:hover::before {
+      opacity: 0.9;
+      background: linear-gradient(to top, rgba(112, 0, 255, 0.8) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+    }
+
+    .game-card:hover .game-card-content {
+      transform: translateY(0);
+    }
+
+    /* Game specific backgrounds */
+    .game1 { background-image: url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'); }
+    .game2 { background-image: url('https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'); }
+    .game3 { background-image: url('https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80'); }
+    
+    .main-game { 
+      background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'); 
+      grid-column: span 2; 
+      aspect-ratio: 2.1 / 1;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 240, 255, 0.15);
+    }
+    
+    .main-game .game-title {
+      font-size: 1.5rem;
+      background: linear-gradient(90deg, #fff, var(--accent-1));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    /* ====== HOMEWORK/UTILITY SECTION ====== */
+    .homework-btn {
+      width: 100%;
+      padding: 18px 24px;
+      background: linear-gradient(135deg, rgba(112, 0, 255, 0.8), rgba(0, 240, 255, 0.6));
+      color: white;
+      border-radius: var(--card-radius);
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 8px 25px rgba(112, 0, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .homework-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      transform: scale(0.5);
+    }
+
+    .homework-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 240, 255, 0.4);
+    }
+
+    .homework-btn:hover::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .homework-btn-content {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      z-index: 2;
+    }
+
+    .homework-btn i.arrow {
+      font-size: 1.2rem;
+      transition: transform 0.3s ease;
+      z-index: 2;
+    }
+
+    .homework-btn:hover i.arrow {
+      transform: translateX(5px);
+    }
+
+    /* ====== LOADER ====== */
+    .loading-container {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg-primary);
+      z-index: 99999;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 4px solid var(--glass-border);
+      border-top-color: var(--accent-1);
+      border-right-color: var(--accent-2);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-top: 20px;
+      letter-spacing: 2px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <img src="https://cdn-icons-png.flaticon.com/512/860/860454.png" class="company-logo" alt="Company Logo">
+      <div class="company-name">Gamerz Hub</div>
+    </div>
+    <div class="menu-icon" id="menuBtn">
+      <i class="fa-solid fa-bars"></i>
+    </div>
+  </div>
+
+  <!-- Sidebar Menu -->
+  <div class="overlay" id="overlay"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="close-btn" id="closeBtn">
+      <i class="fa-solid fa-xmark"></i>
+    </div>
+    <div class="user-profile">
+      <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="user-avatar" id="sidebarAvatar" alt="User Avatar">
+      <div class="user-name" id="sidebarUserName">Guest</div>
+    </div>
+    <ul class="menu-links">
+      <li><a href="home.html"><i class="fa-solid fa-house"></i> Home</a></li>
+      <li><a href="leaderboard.html"><i class="fa-solid fa-trophy"></i> Leaderboard</a></li>
+      <li><a href="index.html"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrapper">
+    <!-- Search Box -->
+    <div class="search-container">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" class="search-box" placeholder="Discover games...">
+    </div>
+
+    <!-- Section Title -->
+    <div class="section-title">
+      <i class="fa-solid fa-fire"></i> Featured Games
+    </div>
+
+    <!-- Games Grid -->
+    <div class="games-grid">
+      <!-- Main Featured Game -->
+      <div class="game-card main-game" data-link="main game.html" title="Main Game">
+        <div class="game-card-content">
+          <div class="game-title">Juice Challenge</div>
+          <div class="game-tag">Trending 🔥</div>
+        </div>
+      </div>
+      
+      <!-- Standard Games -->
+      <div class="game-card game1" data-link="game1.html" title="Game 1">
+        <div class="game-card-content">
+          <div class="game-title">Restaurant Promo</div>
+          <div class="game-tag">Arcade</div>
+        </div>
+      </div>
+      <div class="game-card game3"   title="Game 3">
+        <div class="game-card-content">
+          <div class="game-title">Cylindrical Dodger</div>
+          <div class="game-tag">Action</div>
+        </div>
+      </div>
+      <div class="game-card game2" data-link="game2.html" title="Game 2">
+        <div class="game-card-content">
+          <div class="game-title">Coming Soon</div>
+          <div class="game-tag">Mystery</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Title -->
+    <div class="section-title" style="margin-top: 10px;">
+      <i class="fa-solid fa-clock"></i> Quick Tools
+    </div>
+
+    <!-- Homework Section -->
+    <div class="homework-btn" data-link="time.html">
+      <div class="homework-btn-content">
+        <i class="fa-solid fa-stopwatch" style="font-size: 1.4rem;"></i>
+        <span>Time Killer</span>
+      </div>
+      <i class="fa-solid fa-arrow-right arrow"></i>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div class="loading-container" id="loader">
+    <div class="spinner"></div>
+    <div class="loading-text">LOADING...</div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // ✅ Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDEHV0AzQaGs96iGUVzIIjriQzKtDRGZdU",
+      authDomain: "contactform-be4e1.firebaseapp.com",
+      databaseURL: "https://contactform-be4e1-default-rtdb.firebaseio.com/",
+      projectId: "contactform-be4e1",
+      storageBucket: "contactform-be4e1.appspot.com",
+      messagingSenderId: "907619821351",
+      appId: "1:907619821351:web:fd9a969d3f9bd41d95ab02",
+      measurementId: "G-J1ER9PVX5F"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    // Sidebar Menu Logic
+    const menuBtn = document.getElementById('menuBtn');
+    const closeBtn = document.getElementById('closeBtn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const sidebarUserName = document.getElementById('sidebarUserName');
+    const sidebarAvatar = document.getElementById('sidebarAvatar');
+
+    function toggleMenu() {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('open');
+      
+      // Simple click sound
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(600, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.04);
+      } catch(e) {}
+    }
+
+    menuBtn.addEventListener('click', toggleMenu);
+    closeBtn.addEventListener('click', toggleMenu);
+    overlay.addEventListener('click', toggleMenu);
+
+    // Fetch User Info for Sidebar
+    const username = localStorage.getItem('username');
+    if (username) {
+      sidebarUserName.textContent = username;
+      // Fetch avatar/gender from Firebase
+      database.ref('users').orderByChild('name').equalTo(username).once('value', snapshot => {
+        if (snapshot.exists()) {
+          const userData = Object.values(snapshot.val())[0];
+          if (userData.gender === 'Female') {
+            sidebarAvatar.src = 'c985b598f19816e7afba97673a75eee1.jpg'; // Girl Avatar
+          } else {
+            sidebarAvatar.src = 'avatars-FyA8JrrAejKyXjf4-nTwgpQ-t500x500.jpg'; // Boy Avatar
+          }
+        }
+      });
+    }
+
+    // Loader Logic
+    const loader = document.getElementById('loader');
+    const clickableItems = document.querySelectorAll('[data-link]');
+
+    clickableItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        // Play click sound
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(800, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.1);
+        } catch(e) {}
+
+        const target = item.getAttribute('data-link');
+        loader.style.display = 'flex';
+        // Trigger reflow
+        void loader.offsetWidth;
+        loader.style.opacity = '1';
+        
+        setTimeout(() => {
+          window.location.href = target;
+        }, 1200); // reduced from 2000 for better UX
+      });
+    });
+  </script>
+</body>
+</html>
